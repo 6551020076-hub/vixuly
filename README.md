@@ -2,9 +2,9 @@
 #include <stdint.h>
 #include <string.h>
 
-// ======================================
+
 // CONFIG PIC16F877A - 20MHz
-// ======================================
+
 
 #pragma config FOSC = HS
 #pragma config WDTE = OFF
@@ -17,9 +17,9 @@
 
 #define _XTAL_FREQ 20000000UL
 
-// ======================================
+
 // CAU HINH HE THONG
-// ======================================
+
 
 // 0: Chay bai do xe binh thuong
 // 1: Test rieng cam bien xe ra va servo
@@ -33,9 +33,7 @@
 
 #define TOTAL_SLOT 3
 
-// ======================================
 // LCD PIN
-// ======================================
 
 #define LCD_RS PORTBbits.RB5
 #define LCD_EN PORTBbits.RB4
@@ -45,9 +43,9 @@
 #define LCD_D6 PORTBbits.RB1
 #define LCD_D7 PORTBbits.RB0
 
-// ======================================
+
 // CAM BIEN HONG NGOAI
-// ======================================
+
 
 #define IR_XE1 PORTEbits.RE0
 #define IR_XE2 PORTEbits.RE1
@@ -56,11 +54,11 @@
 #define IR_VAO PORTDbits.RD0
 #define IR_RA  PORTDbits.RD1
 
-// ======================================
+
 // MUC TIN HIEU CAM BIEN
 // 0: Phat hien xe khi LOW
 // 1: Phat hien xe khi HIGH
-// ======================================
+
 
 #define IR_XE1_ACTIVE 0
 #define IR_XE2_ACTIVE 0
@@ -69,9 +67,9 @@
 #define IR_VAO_ACTIVE 0
 #define IR_RA_ACTIVE  0
 
-// ======================================
+
 // SERVO
-// ======================================
+
 
 #define SERVO PORTCbits.RC1
 
@@ -98,9 +96,8 @@ volatile uint16_t active_us = SERVO_CLOSE;
 
 volatile uint8_t servo_phase = 0;
 
-// ======================================
 // TRANG THAI HE THONG
-// ======================================
+
 
 #define STATE_IDLE     0
 #define STATE_IN       1
@@ -127,9 +124,9 @@ uint8_t empty_slot = TOTAL_SLOT;
 
 uint16_t close_counter = 0;
 
-// ======================================
+
 // LCD FUNCTIONS
-// ======================================
+
 
 void lcd_nibble(uint8_t v)
 {
@@ -229,12 +226,12 @@ void lcd_init(void)
     lcd_cmd(0x01);
 }
 
-// ======================================
+
 // TIMER1
 // Fosc = 20MHz
 // Prescaler 1:2
 // Timer tick = 0.4us
-// ======================================
+
 
 void timer1_load(uint16_t us)
 {
@@ -254,10 +251,10 @@ void timer1_load(uint16_t us)
     T1CONbits.TMR1ON = 1;
 }
 
-// ======================================
+
 // NGAT TIMER1
 // PWM SERVO VA DIEU CHINH TOC DO
-// ======================================
+
 
 void __interrupt() isr(void)
 {
@@ -284,9 +281,9 @@ void __interrupt() isr(void)
                 }
             }
 
-            // ==========================
+
             // GIAM GOC SERVO TU TU
-            // ==========================
+
 
             else if (servo_current > servo_target)
             {
@@ -320,9 +317,8 @@ SERVO = 0;
     }
 }
 
-// ======================================
 // KHOI TAO SERVO
-// ======================================
+
 
 void servo_init(void)
 {
@@ -352,9 +348,9 @@ void servo_init(void)
     INTCONbits.GIE = 1;
 }
 
-// ======================================
+
 // DAT VI TRI MUC TIEU CHO SERVO
-// ======================================
+
 
 void servo_set(uint16_t pulse)
 {
@@ -369,9 +365,8 @@ void servo_set(uint16_t pulse)
     INTCONbits.GIE = old_gie;
 }
 
-// ======================================
+
 // DOC VI TRI XUNG SERVO HIEN TAI
-// ======================================
 
 uint16_t servo_get_current(void)
 {
@@ -389,9 +384,7 @@ uint16_t servo_get_current(void)
     return value;
 }
 
-// ======================================
 // MO / DONG THANH CHAN
-// ======================================
 
 void gate_open(void)
 {
@@ -403,10 +396,8 @@ void gate_close(void)
     servo_set(SERVO_CLOSE);
 }
 
-// ======================================
 // LOC NHIEU CAM BIEN
 // 3 LAN DOC LIEN TIEP
-// ======================================
 
 uint8_t ir_filter(uint8_t index, uint8_t raw)
 {
@@ -431,9 +422,7 @@ uint8_t ir_filter(uint8_t index, uint8_t raw)
     return stable[index];
 }
 
-// ======================================
 // DOC 5 CAM BIEN
-// ======================================
 
 void sensor_read(void)
 {
@@ -465,9 +454,8 @@ void sensor_read(void)
     }
 }
 
-// ======================================
+
 // BAT DAU CHO XE VAO
-// ======================================
 
 void start_car_in(void)
 {
@@ -482,9 +470,7 @@ void start_car_in(void)
     gate_open();
 }
 
-// ======================================
 // BAT DAU CHO XE RA
-// ======================================
 
 void start_car_out(void)
 {
@@ -498,9 +484,7 @@ passed_other = 0;
     gate_open();
 }
 
-// ======================================
 // KIEM TRA DIEU KIEN DONG CONG
-// ======================================
 
 void check_gate_close(void)
 {
@@ -550,17 +534,13 @@ void check_gate_close(void)
     }
 }
 
-// ======================================
 // DIEU KHIEN BAI DO XE
-// ======================================
 
 void parking_control(void)
 {
     switch (state)
     {
-        // ==============================
         // TRANG THAI CHO
-        // ==============================
 
         case STATE_IDLE:
 
@@ -594,10 +574,8 @@ void parking_control(void)
 
             break;
 
-        // ==============================
         // XE DANG VAO
         // RD0 -> RD1
-        // ==============================
 
         case STATE_IN:
 
@@ -614,10 +592,8 @@ void parking_control(void)
 
             break;
 
-        // ==============================
         // XE DANG RA
         // RD1 -> RD0
-        // ==============================
 
         case STATE_OUT:
 
@@ -634,9 +610,7 @@ void parking_control(void)
 
             break;
 
-        // ==============================
         // BAI XE DA DAY
-        // ==============================
 
         case STATE_FULL:
 
@@ -662,9 +636,7 @@ else if (!car_in)
 
             break;
 
-        // ==============================
         // DANG DONG THANH CHAN
-        // ==============================
 
         case STATE_CLOSING:
 
@@ -700,9 +672,7 @@ else if (!car_in)
 
             break;
 
-        // ==============================
         // TRANG THAI KHONG HOP LE
-        // ==============================
 
         default:
 
@@ -718,9 +688,7 @@ else if (!car_in)
     }
 }
 
-// ======================================
 // HIEN THI LCD
-// ======================================
 
 void display_update(void)
 {
@@ -755,9 +723,7 @@ void display_update(void)
 
     switch (state)
     {
-        // ==============================
         // XE VAO
-        // ==============================
 
         case STATE_IN:
 
@@ -774,9 +740,7 @@ void display_update(void)
 
             break;
 
-        // ==============================
         // XE RA
-        // ==============================
 
         case STATE_OUT:
 
@@ -793,9 +757,7 @@ void display_update(void)
 
             break;
 
-        // ==============================
         // DANG DONG CONG
-        // ==============================
 
         case STATE_CLOSING:
 
@@ -803,9 +765,7 @@ void display_update(void)
             lcd_line(1, "VUI LONG CHO");
 
             break;
-// ==============================
         // BAI DAY
-        // ==============================
 
         case STATE_FULL:
 
@@ -814,9 +774,7 @@ void display_update(void)
 
             break;
 
-        // ==============================
         // HIEN THI SO CHO TRONG
-        // ==============================
 
         default:
 
@@ -850,9 +808,7 @@ void display_update(void)
     }
 }
 
-// ======================================
 // TEST RIENG CAM BIEN XE RA
-// ======================================
 
 void test_exit_sensor(void)
 {
@@ -902,9 +858,7 @@ void test_exit_sensor(void)
     }
 }
 
-// ======================================
 // KHOI TAO HE THONG
-// ======================================
 
 void system_init(void)
 {
@@ -943,9 +897,7 @@ void system_init(void)
     __delay_ms(1500);
 }
 
-// ======================================
 // MAIN
-// ======================================
 
 void main(void)
 {
